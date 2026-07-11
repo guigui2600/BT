@@ -1,0 +1,62 @@
+# -----------------------------------------------------------------------------
+# Bodytech cycling auto-scheduler — class configuration
+# Copy this file to `config.yaml` and fill in your real values.
+# `config.yaml` is git-ignored so your personal details stay off GitHub.
+# -----------------------------------------------------------------------------
+
+# The Bodytech unit (academia) you attend, exactly as it appears on the site.
+# Used to pick the right unit if your account has access to more than one.
+sede: "Bodytech Lago Norte"
+
+# What class to book. `discipline` is matched against the class name shown in
+# the agenda (case-insensitive, accent-insensitive). Common names: "Bike",
+# "Cycling", "Bike Indoor". Add more keywords if your unit names it differently.
+discipline_keywords:
+  - "bike"
+  - "cycling"
+
+# Optional: only book if a specific instructor is teaching. Leave empty to
+# accept any instructor.
+instructor: ""
+
+# The weekly class you want. `weekday` is 0=Monday ... 6=Sunday.
+# `start_time` is the class start in 24h HH:MM, in the gym's local timezone.
+weekday: 1          # Tuesday
+start_time: "19:00"
+
+# Gym local timezone (IANA name). Brazil (São Paulo) shown by default.
+timezone: "America/Sao_Paulo"
+
+# -----------------------------------------------------------------------------
+# Booking window — when reservations open for this class.
+# Bodytech opens spots a fixed amount of time before the class starts, and they
+# fill fast, so the scheduler races to book the instant the window opens.
+#
+# `opens_hours_before` = how many hours before class start the window opens.
+# Confirm this for YOUR unit (often 24 or 48h). Example: 48 means a Tuesday
+# 19:00 class opens the previous Sunday at 19:00.
+# -----------------------------------------------------------------------------
+booking:
+  opens_hours_before: 48
+
+  # How long to keep retrying after the window opens, in seconds, in case the
+  # button is slow to appear or the first attempt fails.
+  retry_window_seconds: 120
+
+  # Seconds between retry attempts.
+  retry_interval_seconds: 3
+
+  # Start attempting this many seconds BEFORE the computed open time, to absorb
+  # small clock differences between us and Bodytech's servers.
+  lead_seconds: 2
+
+# -----------------------------------------------------------------------------
+# Site URLs — defaults target Bodytech Brazil. Change only if they move.
+# -----------------------------------------------------------------------------
+site:
+  login_url: "https://www.bodytech.com.br/login"
+  agenda_url: "https://www.bodytech.com.br/agenda"
+
+# Set false on a server/CI (no display). true opens a visible browser locally
+# so you can watch it work while testing.
+headed: false

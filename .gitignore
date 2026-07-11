@@ -1,0 +1,18 @@
+# Secrets (never commit real credentials)
+.env
+
+# NOTE: config.yaml is safe to commit (it holds no passwords — only your gym
+# unit, weekday and time). CI reads it from the repo. Keep the repo PRIVATE.
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Runtime output
+screenshots/
+*.log
+run-artifacts/

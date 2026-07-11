@@ -1,0 +1,75 @@
+name: Book Bodytech cycling class
+
+# ---------------------------------------------------------------------------
+# WHEN THIS RUNS
+# GitHub Actions cron is in UTC and can fire several minutes LATE, so we
+# schedule a bit EARLY and let the script wait precisely for the window to open
+# (see src/main.py). Set the cron below to ~15 minutes before YOUR class's
+# reservation window opens.
+#
+# Worked example (default config.example.yaml):
+#   Class: Tuesday 19:00, timezone America/Sao_Paulo (UTC-3)
+#   Opens: 48h before  -> Sunday 19:00 BRT  = Sunday 22:00 UTC
+#   Fire ~15 min early  -> Sunday 21:45 UTC  ->  cron: "45 21 * * 0"
+#     (cron day-of-week: 0=Sunday ... 6=Saturday)
+#
+# Recompute this whenever you change the class in config.yaml.
+# You can also trigger it by hand from the Actions tab (workflow_dispatch).
+# ---------------------------------------------------------------------------
+on:
+  schedule:
+    - cron: "45 21 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run mode"
+        type: choice
+        default: "now"
+        options: ["now", "dry-run"]
+
+concurrency:
+  group: book-cycling
+  cancel-in-progress: false
+
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Book the class
+        env:
+          BODYTECH_USERNAME: ${{ secrets.BODYTECH_USERNAME }}
+          BODYTECH_PASSWORD: ${{ secrets.BODYTECH_PASSWORD }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.mode }}" = "dry-run" ]; then
+              python -m src.main --dry-run
+            else
+              python -m src.main --now
+            fi
+          else
+            # Scheduled run: wait for the window, then race to book.
+            python -m src.main
+          fi
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
